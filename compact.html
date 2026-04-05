@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ryan Hsu, PhD</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f9fafb;
+      --surface-hover: #f3f4f6;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-secondary: #6b7280;
+      --accent: #0b5e8a;
+      --accent-light: #3b6d86;
+      --accent-soft: #e8f3f8;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-size: 14px;
+    }
+
+    ::selection { background: var(--accent); color: white; }
+
+    a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--text-secondary); }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+    }
+    nav .logo { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    nav .nav-links { display: flex; gap: 1.25rem; list-style: none; }
+    nav .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav .nav-links a:hover { color: var(--accent); }
+    nav .nav-links a.active {
+      color: var(--accent);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      width: 18px;
+      height: 1.5px;
+      background: var(--text-secondary);
+      border-radius: 2px;
+    }
+
+    /* MAIN */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      padding: 2.35rem 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 4.25rem;
+    }
+    section:last-of-type { border-bottom: none; }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* HERO */
+    .hero {
+      padding-top: 6rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 .sub { color: var(--text-secondary); font-weight: 600; font-size: 1.1rem; }
+    .hero .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .hero .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .hero .tagline {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      line-height: 1.55;
+      margin-bottom: 0.9rem;
+    }
+    .hero .links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .hero .links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .hero .links a.primary { background: var(--accent); color: white; }
+    .hero .links a.primary:hover { opacity: 0.85; }
+    .hero .links a.secondary { border: 1px solid var(--border); color: var(--text-secondary); }
+    .hero .links a.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.6rem;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #d1d5db; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.25rem;
+      gap: 0.75rem;
+    }
+    .card-title {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .institution-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .institution-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      border-radius: 0.45rem;
+      flex: 0 0 1.55rem;
+      overflow: hidden;
+    }
+    .institution-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .title-text {
+      min-width: 0;
+    }
+    .card-date {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--accent-light);
+      margin-bottom: 0.4rem;
+    }
+    .card ul { list-style: none; padding: 0; }
+    .card li {
+      position: relative;
+      padding-left: 1rem;
+      margin-bottom: 0.2rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .card li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--text-secondary);
+    }
+    .card-actions {
+      margin-top: 0.55rem;
+    }
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .card-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* PUBLICATIONS */
+    .pub {
+      position: relative;
+      padding: 0.75rem 0 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .pub:last-child { border-bottom: none; }
+    .pub::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.95rem;
+      bottom: 0.95rem;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), rgba(11, 94, 138, 0.08));
+      border-radius: 999px;
+    }
+    .pub-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-bottom: 0.15rem;
+    }
+    .pub-number {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 0 0 auto;
+      min-width: 1.5rem;
+    }
+    .pub-title { font-size: 0.87rem; font-weight: 600; margin-bottom: 0.15rem; line-height: 1.4; }
+    .pub-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.45rem;
+    }
+    .pub-authors { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; }
+    .pub-authors strong { color: var(--accent); font-weight: 600; }
+    .pub-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .pub-journal {
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .pub-year {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+    .pub-actions {
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+    .pub-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pub-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* PILLS */
+    .pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.75rem; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    /* ITEM ROWS */
+    .item-row {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.6rem 0 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      gap: 0.75rem;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.7rem;
+      bottom: 0.7rem;
+      width: 2px;
+      background: rgba(11, 94, 138, 0.2);
+      border-radius: 999px;
+    }
+    .item-text { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; }
+    .item-text strong { color: var(--text); font-weight: 600; }
+
+    /* TALKS */
+    .talk {
+      position: relative;
+      padding: 0.6rem 0 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .talk:last-child { border-bottom: none; }
+    .talk::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.7rem;
+      bottom: 0.7rem;
+      width: 2px;
+      background: rgba(11, 94, 138, 0.2);
+      border-radius: 999px;
+    }
+    .talk-title { font-size: 0.8rem; font-weight: 500; margin-bottom: 0.1rem; }
+    .talk-venue { font-size: 0.75rem; color: var(--text-secondary); }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+    }
+    footer .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      main { padding: 0 1rem; }
+      section { padding: 2rem 0; }
+      nav .nav-inner { padding: 0 1rem; }
+      .card-header { flex-direction: column; gap: 0.15rem; }
+      .card-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .pub-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .pub-actions {
+        margin-left: 0;
+      }
+      .hero .meta-strip { gap: 0.4rem; }
+      .item-row { flex-direction: column; gap: 0.15rem; }
+      nav .nav-links { display: none; }
+      nav .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 48px;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .hamburger { display: flex; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <span class="logo">RH</span>
+    <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links">
+      <li><a href="#education">Education</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#engineering">Engineering</a></li>
+      <li><a href="#awards">Awards</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+  <section class="hero">
+    <h1>Ryan Hsu, PhD</h1>
+    <div class="meta-strip">
+      <span class="meta-chip">MD-PhD candidate</span>
+      <span class="meta-chip">UC San Diego + Salk Institute</span>
+      <span class="meta-chip">Gene therapy + machine learning</span>
+    </div>
+    <p class="tagline">
+      Aspiring physician-scientist building at the intersection of gene therapy,
+      molecular engineering, and machine learning. NIH Fellow (F30 NRSA) developing AAV therapies
+      for Duchenne muscular dystrophy at the
+      <a href="https://pfaff.salk.edu/" target="_blank">Pfaff Lab</a> (Salk Institute)
+      &amp; UC San Diego.
+    </p>
+    <div class="links">
+      <a href="mailto:ryanusahk@gmail.com" class="primary">Get in touch ↗</a>
+      <a href="https://github.com/ryanusahk" target="_blank" class="secondary">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=ryanusahk" target="_blank" class="secondary">Google Scholar</a>
+    </div>
+  </section>
+
+  <section id="education">
+    <p class="section-label">// education</p>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/ucsd.png" alt=""></span></span><span class="title-text">University of California, San Diego</span></span>
+        <span class="card-date">2018 — 2027</span>
+      </div>
+      <p class="card-subtitle">Medical Scientist Training Program (MD-PhD)</p>
+      <ul>
+        <li>MD, School of Medicine (expected 2027)</li>
+        <li>PhD, Bioengineering (2020–2025) — Mentor: Samuel L. Pfaff, Salk Institute</li>
+        <li>Thesis: AAV Gene Therapy for Duchenne Muscular Dystrophy &amp; Machine Learning for Muscle Histopathology</li>
+        <li>NIH F30 NRSA Fellow</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/berkeley.svg" alt=""></span></span><span class="title-text">University of California, Berkeley</span></span>
+        <span class="card-date">2013 — 2017</span>
+      </div>
+      <ul>
+        <li>BS, Microbial Biology</li>
+        <li>Minor, Computer Science</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="grants">
+    <p class="section-label">// grants</p>
+    <div class="item-row">
+      <p class="item-text"><strong>NIH F30 National Research Service Award</strong> — NICHD (F30HD106732). Full-length gene replacement therapy of Duchenne muscular dystrophy.</p>
+      <span class="card-date">2022 — 2025</span>
+    </div>
+    <div class="item-row">
+      <p class="item-text"><strong>Mary K. Chapman Foundation</strong> Training Fellowship</p>
+      <span class="card-date">2021</span>
+    </div>
+
+  </section>
+
+  <section id="patents">
+    <p class="section-label">// patents</p>
+    <div class="item-row">
+      <p class="item-text"><strong>Methods and Compositions for Reducing Unspliced RNA</strong> — Provisional Patent 63/644,407</p>
+      <span class="card-date">Filed 2024</span>
+    </div>
+    <div class="item-row">
+      <p class="item-text"><strong>Methods of Analyzing Cells</strong> — U.S. Patent 11,608,524 B1</p>
+      <span class="card-date">Issued 2023</span>
+    </div>
+  </section>
+
+  <section id="research">
+    <p class="section-label">// research</p>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/salk.png" alt=""></span></span><span class="title-text">Postdoctoral Research Affiliate — Pfaff Lab, Salk Institute</span></span>
+        <span class="card-date">2025 — present</span>
+      </div>
+      <ul>
+        <li>Continuing research mentorship and manuscript preparation concurrent with clinical clerkships</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/insmed.png" alt=""></span></span><span class="title-text">Computational Histopathology Consultant — Insmed Gene Therapy</span></span>
+        <span class="card-date">2023 — present</span>
+      </div>
+      <ul>
+        <li>Engineered image informatics workflow for single-cell segmentation using machine learning &amp; computer vision</li>
+        <li>Lead histopathological quantification of primary endpoints for AAV candidate INS1201</li>
+        <li>Enabled a successful IND application; spearheading method qualification for clinical trial</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/salk.png" alt=""></span><span class="institution-badge"><img src="assets/institutions/ucsd.png" alt=""></span></span><span class="title-text">Graduate Researcher — Pfaff Lab, Salk Institute &amp; UCSD</span></span>
+        <span class="card-date">2020 — 2025</span>
+      </div>
+      <p class="card-subtitle">Expanded Capacity AAV Gene Therapy for Duchenne Muscular Dystrophy</p>
+      <ul>
+        <li>Developed CRISPR and gene-replacement strategies for Duchenne muscular dystrophy using RNA trans-splicing</li>
+        <li>Validated treatments across molecular, histological, transcriptomic, and physiological assays</li>
+        <li>Built machine learning and computer vision histopathology analysis system</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/wisc.png" alt=""></span></span><span class="title-text">Research Associate — Venturelli Lab, UW Madison</span></span>
+        <span class="card-date">2017 — 2018</span>
+      </div>
+      <ul>
+        <li>High-throughput microbial interaction mapping platform using droplet microfluidics</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><span class="institution-strip" aria-hidden="true"><span class="institution-badge"><img src="assets/institutions/lbl.png" alt=""></span><span class="institution-badge"><img src="assets/institutions/berkeley.svg" alt=""></span></span><span class="title-text">Research Assistant — Arkin Lab, LBNL &amp; UC Berkeley</span></span>
+        <span class="card-date">2014 — 2017</span>
+      </div>
+      <ul>
+        <li>Reverse engineered synthetic human gut microbial communities</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="publications">
+    <p class="section-label">// publications</p>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">01</span>
+        <p class="pub-title">Preclinical evaluation of INS1201 AAV9-micro-dystrophin via CSF administration as a potential therapy for Duchenne muscular dystrophy</p>
+      </div>
+      <p class="pub-authors">Thomsen G, Kaspar A, Ferraiuolo L, Chu B, Garcia VJ, Weiss R, Slaiwa T, Casanova-Vallve N, Cano R, Hurley E, Julazadeh H, Bautista H, Renteria A, Lee M, Rollins J, McAlonis-Downes M, Arnold WD, TreDenick T, <strong>Hsu R</strong>, Bayless LE, Kozial C, Forespring C, Molony M, Fraser M, Zhou J, Yao J, Bremner SN, Ward SR, Schenk S, Yoshikawa T, Moriyama A, Tsusaki H, Varma S, Kruger M, Stahl M, Kaspar B.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">Molecular Therapy Advances</span>
+          <span class="pub-year">2026</span>
+        </div>
+        <div class="pub-actions">
+          <a class="pub-link" href="https://www.cell.com/molecular-therapy-family/advances/fulltext/S3117-387X(26)00042-X" target="_blank" rel="noopener noreferrer">View ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">02</span>
+        <p class="pub-title">Long-term impact of AI on colorectal adenoma detection in high-risk colonoscopy</p>
+      </div>
+      <p class="pub-authors">Chow KW, Bell MT, Cumpian N, Amour M, <strong>Hsu RH</strong>, Eysselein VE, Srivastava N, Fleischman MW, Reicher S.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">World Journal of Gastrointestinal Endoscopy</span>
+          <span class="pub-year">2024</span>
+        </div>
+        <div class="pub-actions">
+          <a class="pub-link" href="https://www.wjgnet.com/1948-5190/full/v16/i6/335.htm" target="_blank" rel="noopener noreferrer">View ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">03</span>
+        <p class="pub-title">Semaglutide is effective in achieving weight loss in liver transplant patients</p>
+      </div>
+      <p class="pub-authors">Chow KW, Ibrahim B, Rahal K, <strong>Hsu RH</strong>, Tan T, Meneses K, Saab S.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">Liver Transplantation</span>
+          <span class="pub-year">2023</span>
+        </div>
+        <div class="pub-actions">
+          <a class="pub-link" href="https://pubmed.ncbi.nlm.nih.gov/37639288/" target="_blank" rel="noopener noreferrer">View ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">04</span>
+        <p class="pub-title">Microbial interaction network inference in microfluidic droplets</p>
+      </div>
+      <p class="pub-authors"><strong>Hsu RH*</strong>, Clark RL*, Tan JW, Ahn JC, Gupta S, Romero PA, Venturelli OS.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">Cell Systems</span>
+          <span class="pub-year">2019</span>
+        </div>
+        <div class="pub-actions">
+          <a class="pub-link" href="https://www.sciencedirect.com/science/article/pii/S2405471219302315" target="_blank" rel="noopener noreferrer">View ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">05</span>
+        <p class="pub-title">Deciphering microbial interactions in synthetic human gut microbiome communities</p>
+      </div>
+      <p class="pub-authors">Venturelli OS, Carr AV, Fisher GL, <strong>Hsu RH</strong>, Lau R, Bowen BP, Hromada S, Northen TR, Arkin AP.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">Molecular Systems Biology</span>
+          <span class="pub-year">2018</span>
+        </div>
+        <div class="pub-actions">
+          <a class="pub-link" href="https://link.springer.com/article/10.15252/msb.20178157" target="_blank" rel="noopener noreferrer">View ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">06</span>
+        <p class="pub-title">Expanded capacity AAV gene therapy rescues Duchenne muscular dystrophy in mice</p>
+      </div>
+      <p class="pub-authors"><strong>Hsu RH</strong>, Williams CE, Maier G, Gullo M, Lettieri K, Alvarez CJ, Panda S, Hermann KJ, Bachmann LC, Pfaff SL.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">In preparation</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-header">
+        <span class="pub-number">07</span>
+        <p class="pub-title">A combinatorial system for gene expression using RNA-fragment end joining (REJ)</p>
+      </div>
+      <p class="pub-authors">Bachmann LC*, <strong>Hsu RH*</strong>, Hermann KJ, Williams CE, Criales N, Kramer S, Lettieri K, Pfaff SL.</p>
+      <div class="pub-footer">
+        <div class="pub-meta">
+          <span class="pub-journal">In preparation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engineering">
+    <p class="section-label">// engineering</p>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">REJ Studio and DNA Sequence Optimization Algorithm</span>
+        <span class="card-date">2024 — 2025</span>
+      </div>
+      <p class="card-subtitle">RNA End Joining sequence design algorithm &amp; public web platform</p>
+      <ul>
+        <li>Designed an algorithm for generating RNA End Joining-compatible sequences</li>
+        <li>In collaboration, developed a public web app hosting all known mouse and human genes plus a custom sequence optimizer</li>
+      </ul>
+      <div class="pills">
+        <span class="pill">Python</span>
+        <span class="pill">Bioinformatics</span>
+        <span class="pill">Data Science</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Muscle Histopathology Machine Learning Toolkit</span>
+        <span class="card-date">2020 — 2025</span>
+      </div>
+      <ul>
+        <li>High-throughput quantitative histopathology pipeline with machine learning-powered single-cell segmentation</li>
+      </ul>
+      <div class="pills">
+        <span class="pill">Python</span>
+        <span class="pill">Machine Learning</span>
+        <span class="pill">Computer Vision</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">COVID-19 Engineering &amp; Epidemiology Projects</span>
+        <span class="card-date">2020</span>
+      </div>
+      <ul>
+        <li>Designed and produced 200+ 3D-printed PPE straps for the NorCal Ambulance Company during early pandemic supply shortages</li>
+        <li>Built a live dashboard to track and extrapolate COVID-19 cases and deaths across U.S. counties</li>
+      </ul>
+      <div class="pills">
+        <span class="pill">3D Printing</span>
+        <span class="pill">Data Science</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">MINI-DROP</span>
+        <span class="card-date">2018</span>
+      </div>
+      <div class="card-row">
+        <ul>
+          <li>Computer vision system for segmenting microfluidic droplets &amp; counting mixed bacterial communities</li>
+        </ul>
+        <div class="card-actions">
+          <a class="card-link" href="https://github.com/ryanusahk/DropletAnalyzer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill">Python</span>
+        <span class="pill">Computer Vision</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Vroom</span>
+        <span class="card-date">2018</span>
+      </div>
+      <p class="card-subtitle">iPhone car parking tracking app</p>
+      <div class="pills">
+        <span class="pill">Swift</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Continuous Glucose Monitoring App</span>
+        <span class="card-date">2016</span>
+      </div>
+      <p class="card-subtitle">Watch-face for Pebble smartwatch</p>
+      <ul>
+        <li>Built a Pebble smartwatch interface for continuous glucose monitoring data</li>
+      </ul>
+      <div class="pills">
+        <span class="pill">C</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="talks">
+    <p class="section-label">// selected talks</p>
+    <div class="talk">
+      <p class="talk-title">Expanded Capacity AAV Gene Therapy for Duchenne Muscular Dystrophy</p>
+      <p class="talk-venue">Wu Tsai Human Performance Alliance — Stanford · 2025</p>
+    </div>
+    <div class="talk">
+      <p class="talk-title">Optimization of RNA End Joining (REJ) to Express Large Proteins</p>
+      <p class="talk-venue">American Society for Gene and Cell Therapy — Baltimore · 2024</p>
+    </div>
+    <div class="talk">
+      <p class="talk-title">Toward a Treatment for Duchenne Muscular Dystrophy by Expanded Capacity AAV Gene-Therapy</p>
+      <p class="talk-venue">Wu Tsai Human Performance Alliance — San Diego · 2023</p>
+    </div>
+    <div class="talk">
+      <p class="talk-title">Motor Neuron Lecture Series</p>
+      <p class="talk-venue">Salk Institute · 2021–2024</p>
+    </div>
+  </section>
+
+  <section id="awards">
+    <p class="section-label">// awards</p>
+    <div class="item-row">
+      <p class="item-text"><strong>Best Bioengineering Poster</strong> — Research Expo, UCSD</p>
+      <span class="card-date">2022</span>
+    </div>
+    <div class="item-row">
+      <p class="item-text"><strong>Innovation Award</strong> — Wisconsin Alumni Research Foundation</p>
+      <span class="card-date">2019</span>
+    </div>
+    <div class="item-row">
+      <p class="item-text"><strong>Best Poster</strong> — Synthetic Biology: Engineering, Evolution &amp; Design (SEED)</p>
+      <span class="card-date">2018</span>
+    </div>
+    <div class="item-row">
+      <p class="item-text"><strong>Dean's Honors</strong> — UC Berkeley</p>
+      <span class="card-date">2016, 2017</span>
+    </div>
+    <div class="item-row">
+      <p class="item-text"><strong>Finalist</strong> — Intel International Science &amp; Engineering Fair</p>
+      <span class="card-date">2012</span>
+    </div>
+  </section>
+
+  <section id="posters">
+    <p class="section-label">// selected posters</p>
+    <div class="talk">
+      <p class="talk-title">Toward a treatment for Duchenne muscular dystrophy by expanded capacity AAV gene-therapy</p>
+      <p class="talk-venue">Gene Therapy Initiative Symposium — San Diego · 2024</p>
+    </div>
+    <div class="talk">
+      <p class="talk-title">Toward a treatment for Duchenne muscular dystrophy by expanded capacity AAV gene-therapy</p>
+      <p class="talk-venue">American Society for Gene and Cell Therapy — Baltimore · 2024</p>
+    </div>
+    <div class="talk">
+      <p class="talk-title">Toward a genetic therapy for Duchenne muscular dystrophy by RNA end-joining</p>
+      <p class="talk-venue">Research Expo, Jacobs School of Engineering — San Diego · 2022</p>
+    </div>
+    <div class="talk">
+      <p class="talk-title">Rapid Microbial Interaction Network Inference using Droplet Microfluidics</p>
+      <p class="talk-venue">Synthetic Biology: Engineering, Evolution &amp; Design — Scottsdale · 2018</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-links">
+    <a href="mailto:ryanusahk@gmail.com">Email</a>
+    <a href="https://github.com/ryanusahk" target="_blank">GitHub</a>
+  </div>
+  <p>Built by Ryan Hsu</p>
+</footer>
+
+<script>
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const sections = navLinks
+    .map((link) => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+
+  const setActiveNav = () => {
+    let activeId = '';
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= 96 && rect.bottom >= 96) {
+        activeId = section.id;
+        break;
+      }
+    }
+
+    navLinks.forEach((link) => {
+      const isActive = link.getAttribute('href') === `#${activeId}`;
+      link.classList.toggle('active', isActive);
+    });
+  };
+
+  setActiveNav();
+  window.addEventListener('scroll', setActiveNav, { passive: true });
+</script>
+
+</body>
+</html>
